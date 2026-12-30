@@ -1,0 +1,1433 @@
+<!DOCTYPE html>  <html lang="id">  
+<head>  
+<meta charset="UTF-8">  
+<meta name="viewport" content="width=device-width, initial-scale=1.0">  
+<title>UD PRAMONO • Sistem Terpadu Manajemen Susu & Pakan</title>  
+<style>  
+:root{  
+  --navy:#173f6f;  
+  --navy-dark:#0f2b4e;  
+  --bg:#f8fafc;  
+  --card:#ffffff;  
+  --text:#0f172a;  
+  --muted:#64748b;  
+  --border:#cbd5e1;  
+  --green:#059669;  
+  --green-hover:#047857;  
+  --blue:#2563eb;  
+  --red:#dc2626;  
+  --orange:#d97706;  
+  --purple:#7c3aed;  
+}  
+*{ box-sizing:border-box; font-family:system-ui,-apple-system,sans-serif; }  
+body{ margin:0; background:var(--bg); color:var(--text); padding:0; font-size:15px; }  header{ background:var(--navy); color:#fff; padding:16px; text-align:center; box-shadow:0 4px 6px rgba(0,0,0,0.1); }
+header h1{ margin:0; font-size:22px; font-weight:900; letter-spacing:0.5px; }
+header p{ margin:4px 0 0; font-size:13px; opacity:.85; }
+
+/* TOMBOL NAVIGASI UTAMA */
+.nav-tabs {
+display: flex; background: var(--navy-dark); padding: 8px 12px; gap: 6px;
+overflow-x: auto; white-space: nowrap; position: sticky; top: 0; z-index: 100;
+box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+}
+.tab-btn {
+background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.2);
+padding: 10px 14px; border-radius: 10px; font-size: 13px; font-weight: 700; cursor: pointer; transition: 0.2s; flex: 1; text-align: center;
+}
+.tab-btn.active { background: #fff; color: var(--navy); border-color: #fff; box-shadow: 0 2px 4px rgba(0,0,0,0.2); }
+
+/* TOMBOL SUB-NAVIGASI ADMINISTRASI */
+.sub-nav-tabs {
+display: flex; background: #e2e8f0; padding: 6px; gap: 6px; border-radius: 12px;
+overflow-x: auto; white-space: nowrap; margin-bottom: 16px; border: 2px solid var(--border);
+}
+.sub-tab-btn {
+background: #fff; color: var(--muted); border: 1px solid var(--border);
+padding: 8px 12px; border-radius: 8px; font-size: 12px; font-weight: 800; cursor: pointer; transition: 0.2s; flex: 1; text-align: center;
+}
+.sub-tab-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+
+.container{ max-width:850px; margin:0 auto; padding:16px; }
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+.sub-tab-content { display: none; }
+.sub-tab-content.active { display: block; }
+
+.card{
+background: var(--card); border: 2px solid var(--border); border-radius: 16px;
+padding: 20px; margin-bottom: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+}
+.card-title {
+font-size: 16px; font-weight: 900; color: var(--navy); margin-top: 0;
+margin-bottom: 16px; text-transform: uppercase; border-bottom: 2px solid var(--border); padding-bottom: 8px;
+}
+
+.field{ margin-bottom: 16px; }
+.field label{ display: block; font-size: 14px; font-weight: 900; color: var(--navy); margin-bottom: 6px; text-transform: uppercase; }
+.field input, .field select, .field textarea{
+width: 100%; padding: 14px; border: 2px solid var(--border); border-radius: 12px;
+font-size: 16px; font-weight: 700; background: #fff; color: var(--text); outline: none;
+}
+.field textarea { resize: vertical; min-height: 100px; }
+
+.grid-select { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 6px; max-height: 180px; overflow-y: auto; }
+.grid-btn {
+padding: 12px 2px; background: #f1f5f9; border: 2px solid var(--border); border-radius: 8px;
+font-size: 14px; font-weight: 800; color: var(--text); cursor: pointer; text-align: center;
+}
+.grid-btn.selected { background: var(--navy); color: #fff; border-color: var(--navy); }
+
+.split-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+.split-btn {
+padding: 14px; background: #f1f5f9; border: 2px solid var(--border); border-radius: 12px;
+font-size: 15px; font-weight: 900; color: var(--text); cursor: pointer; text-align: center;
+}
+.split-btn.selected-ud { background: var(--navy); color: #fff; border-color: var(--navy); }
+.split-btn.selected-mob { background: var(--orange); color: #fff; border-color: var(--orange); }
+.split-btn.selected-kredit { background: var(--red); color: #fff; border-color: var(--red); }
+.split-btn.selected-cash { background: var(--green); color: #fff; border-color: var(--green); }
+
+.member-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
+.member-btn {
+padding: 10px 16px; background: #f1f5f9; border: 2px solid var(--border); border-radius: 10px;
+font-size: 15px; font-weight: 800; color: var(--text); cursor: pointer;
+}
+.member-btn.selected { background: var(--green); color: #fff; border-color: var(--green); }
+
+.selection-info {
+background: #f1f5f9; padding: 12px; border-radius: 10px; font-weight: 800; font-size: 15px; color: var(--navy); margin-bottom: 14px; border: 2px solid var(--border);
+}
+
+.btn-action {
+width: 100%; padding: 18px; border: 0; border-radius: 12px;
+color: #fff; font-size: 18px; font-weight: 900; cursor: pointer; text-align: center;
+box-shadow: 0 4px 12px rgba(0,0,0,0.15); text-decoration: none; display: inline-block;
+}
+.btn-green { background: var(--green); }
+.btn-blue { background: var(--blue); }
+.btn-red { background: var(--red); }
+.btn-orange { background: var(--orange); }
+.btn-purple { background: var(--purple); }
+
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-bottom: 16px; }
+.stat-box { background: #fff; border: 2px solid var(--border); border-radius: 12px; padding: 12px; text-align: center; }
+.stat-box h4 { margin: 0; font-size: 11px; color: var(--muted); text-transform: uppercase; }
+.stat-box p { margin: 6px 0 0; font-size: 16px; font-weight: 900; color: var(--navy); }
+
+table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
+th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+th { background: #f8fafc; color: var(--navy); font-weight: 900; }
+tr:hover { background: #f8fafc; }
+
+.badge { padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 800; }
+.badge-milk { background: #d1fae5; color: #065f46; }
+.badge-feed { background: #dbeafe; color: #1e40af; }
+.badge-sales { background: #ede9fe; color: #6d28d9; }
+.badge-ud { background: #e0e7ff; color: #3730a3; }
+.badge-mob { background: #ffedd5; color: #9a3412; }
+
+.btn-sm { padding: 6px 10px; font-size: 12px; font-weight: 700; border-radius: 6px; border: 0; cursor: pointer; }
+.btn-del { background: var(--red); color: #fff; }
+
+/* MODAL PIN */
+.modal-overlay {
+position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px);
+display: flex; justify-content: center; align-items: center; z-index: 1000;
+opacity: 0; pointer-events: none; transition: 0.25s ease;
+}
+.modal-overlay.show { opacity: 1; pointer-events: auto; }
+.pin-modal {
+background: #fff; padding: 24px; border-radius: 20px; width: 90%; max-width: 340px;
+text-align: center; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2);
+transform: scale(0.9); transition: 0.25s ease;
+}
+.modal-overlay.show .pin-modal { transform: scale(1); }
+.pin-dots { display: flex; justify-content: center; gap: 12px; margin: 20px 0; }
+.pin-dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--navy); background: #fff; transition: 0.2s; }
+.pin-dot.filled { background: var(--navy); }
+.pin-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.pin-key {
+padding: 16px; font-size: 20px; font-weight: 800; background: #f1f5f9; border: 0;
+border-radius: 12px; cursor: pointer; color: var(--navy);
+}
+.pin-key:active { background: var(--border); }
+
+.toast {
+position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(50px);
+background: var(--text); color: #fff; padding: 14px 24px; border-radius: 30px;
+font-size: 15px; font-weight: 700; opacity: 0; transition: 0.3s; pointer-events: none; z-index: 999;
+box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+
+</head>  
+<body>  <header>  
+  <h1>UD PRAMONO</h1>  
+  <p>Sistem Terpadu Manajemen Susu & Pakan</p>  
+</header>  <!-- NAVIGASI UTAMA -->  <div class="nav-tabs">  
+  <button class="tab-btn active" onclick="switchTab('tabSusu', this)">🥛 1. Susu</button>  
+  <button class="tab-btn" onclick="switchTab('tabPenjualanSusu', this)">📦 2. Penjualan Susu</button>  
+  <button class="tab-btn" onclick="switchTab('tabPakan', this)">🌾 3. Pakan</button>  
+  <button class="tab-btn" onclick="requestPin('tabAdmin', this)">⚙️ 4. Administrasi</button>  
+  <button class="tab-btn" onclick="switchTab('tabBantuanKendala', this)">🆘 5. Bantuan & Kendala</button>  
+</div>  <div class="container">    <!-- HALAMAN 1: SUSU -->    <div id="tabSusu" class="tab-content active">  
+    <div class="card">  
+      <div class="card-title">Pencatatan Setoran Susu Harian</div>  
+      <div class="field">  
+        <label>Lokasi / Petugas Penyetor</label>  
+        <div class="split-grid">  
+          <button type="button" id="btnLocUdSusu" class="split-btn selected-ud" onclick="setMilkLocation('UD')">🏢 Di UD Langsung</button>  
+          <button type="button" id="btnLocMobSusu" class="split-btn" onclick="setMilkLocation('Mobil')">🚗 Via Mobil Keliling</button>  
+        </div>  
+      </div>  
+      <!-- PILIHAN PETUGAS PENERIMAAN SUSU KHUSUS DI UD LANGSUNG -->  
+      <div id="wrapperPetugasUd" class="field">  
+        <label>Petugas Penerima Susu di UD</label>  
+        <select id="selectPetugasUd" style="font-size:16px;"></select>  
+      </div>  
+      <div id="wrapperTimMilk" class="field" style="display:none;">  
+        <label>Pilih Tim</label>  
+        <div id="teamGridMilk" class="grid-select"></div>  
+      </div>  
+      <div class="field">  
+        <label>Pilih Nomor Peternak</label>  
+        <select id="selectNoMilk" onchange="onMilkNoChange()" style="font-size:16px;"></select>  
+      </div>  
+      <div class="field">  
+        <label>Pilih Nama Anggota / Peternak</label>  
+        <div id="memberGridMilk" class="member-grid"></div>  
+      </div>  
+      <div class="selection-info" id="infoMilk">Pilih rincian di atas...</div>  
+      <div class="field">  
+        <label>Jumlah Liter Susu</label>  
+        <input id="inputLiters" type="number" step="0.1" placeholder="Contoh: 12.5">  
+      </div>  
+      <div class="field">  
+        <label>Grade Susu</label>  
+        <select id="inputGrade">  
+          <option value="A">Grade A</option>  
+          <option value="B">Grade B</option>  
+          <option value="C">Grade C</option>  
+        </select>  
+      </div>  
+      <button class="btn-action btn-green" onclick="saveMilkTransactionWithLocation()">SIMPAN SETORAN SUSU</button>  
+    </div>  
+  </div>    <!-- HALAMAN BARU: PENJUALAN SUSU -->    <div id="tabPenjualanSusu" class="tab-content">  
+    <div class="card" style="border-color:var(--purple);">  
+      <div class="card-title" style="color:var(--purple);">📦 Pencatatan Penjualan Susu (Keluar)</div>  
+      <div class="field">  
+        <label>1. Harga Jual Susu (per Liter)</label>  
+        <input type="number" id="inputHargaJualSusu" placeholder="Contoh: 9000">  
+      </div>  
+      <div class="field">  
+        <label>2. Literan (Jumlah Liter)</label>  
+        <input type="number" id="inputLiterJualSusu" step="0.1" placeholder="Contoh: 50">  
+      </div>  
+      <div class="field">  
+        <label>3. Pembeli / Pelanggan / Pabrik</label>  
+        <input type="text" id="inputPembeliSusu" placeholder="Nama pembeli / PT / Koperasi...">  
+      </div>  
+      <button class="btn-action btn-purple" onclick="saveSalesTransaction()">SIMPAN PENJUALAN SUSU</button>  
+    </div>  
+  </div>    <!-- HALAMAN 3: PAKAN -->    <div id="tabPakan" class="tab-content">  
+    <div class="card">  
+      <div class="card-title">Pencatatan Pengambilan Pakan</div>  
+      <div class="field">  
+        <label>Lokasi Pengambilan</label>  
+        <div class="split-grid">  
+          <button type="button" id="btnLocUdFeed" class="split-btn selected-ud" onclick="setFeedLocation('GUDANG')">🏢 Di Gudang</button>  
+          <button type="button" id="btnLocMobFeed" class="split-btn" onclick="setFeedLocation('Mobil')">🚗 Via Mobil Keliling</button>  
+        </div>  
+      </div>  
+      <div class="field">  
+        <label>Metode Pembayaran</label>  
+        <div class="split-grid">  
+          <button type="button" id="btnPayKredit" class="split-btn selected-kredit" onclick="setFeedPayment('Kredit')">📝 Bon / Kredit (Potong Susu)</button>  
+          <button type="button" id="btnPayCash" class="split-btn selected-cash" onclick="setFeedPayment('Cash')">💵 Tunai / Cash</button>  
+        </div>  
+      </div>  
+      <div class="field" style="background:#f8fafc; padding:10px; border-radius:10px; border:1px dashed var(--border);">  
+        <label>Nama Petugas Pakan / Gudang</label>  
+        <select id="selectPetugasPakan" style="font-size:16px;"></select>  
+      </div>  
+      <div id="wrapperTimFeed" class="field" style="display:none;">  
+        <label>Pilih Tim</label>  
+        <div id="teamGridFeed" class="grid-select"></div>  
+      </div>  
+      <div class="field">  
+        <label>Pilih Nomor Peternak</label>  
+        <select id="selectNoFeed" onchange="onFeedNoChange()" style="font-size:16px;"></select>  
+      </div>  
+      <div class="field">  
+        <label>Pilih Nama Anggota / Peternak</label>  
+        <div id="memberGridFeed" class="member-grid"></div>  
+      </div>  
+      <div class="selection-info" id="infoFeed">Pilih rincian di atas...</div>  
+      <div class="field">  
+        <label>Jenis Pakan / Barang</label>  
+        <select id="inputTypePakan"></select>  
+      </div>  
+      <div class="field">  
+        <label>Kuantitas / Jumlah</label>  
+        <input id="inputQtyPakan" type="number" step="0.1" placeholder="Masukkan jumlah...">  
+      </div>  
+      <button class="btn-action btn-blue" onclick="saveFeedTransactionWithLocation()">SIMPAN PENGAMBILAN PAKAN</button>  
+    </div>  
+  </div>    <!-- HALAMAN 4: ADMINISTRASI -->    <div id="tabAdmin" class="tab-content">  
+    <div class="sub-nav-tabs">  
+      <button class="sub-tab-btn active" onclick="switchSubTab('subPeternak', this)">📖 Peternak</button>  
+      <button class="sub-tab-btn" onclick="switchSubTab('subPetugasUd', this)" style="background:#e0f2fe; color:#0369a1;">🧑‍🌾 Petugas UD</button>  
+      <button class="sub-tab-btn" onclick="switchSubTab('subTim', this)">👥 Tim</button>  
+      <button class="sub-tab-btn" onclick="switchSubTab('subHargaSusu', this)" style="background:#d1fae5; color:#065f46;">🥛 Harga Susu</button>  
+      <button class="sub-tab-btn" onclick="switchSubTab('subPakan', this)">💰 Pakan</button>  
+      <button class="sub-tab-btn" onclick="switchSubTab('subLaporan', this)">📈 Laporan</button>  
+      <button class="sub-tab-btn" onclick="switchSubTab('subPinSetting', this)">🔐 PIN</button>  
+      <button class="sub-tab-btn" onclick="switchSubTab('subKendalaAdminReport', this)" style="background:#ffedd5; color:#9a3412;">⚠️ 1. Kendala</button>  
+      <button class="sub-tab-btn" onclick="switchSubTab('subSettingInfoAdmin', this)" style="background:#e0e7ff; color:#3730a3;">⚙️ 2. Setting Info</button>  
+    </div>  <!-- SUB-TAB 1: PETERNAK -->  
+<div id="subPeternak" class="sub-tab-content active">  
+  <div class="card" style="border-color:var(--green);">  
+    <div class="card-title" style="color:var(--green);">📖 Tambah / Edit Data Peternak</div>  
+    <div class="field"><label>Pilih Tim</label><select id="masterTeamSelect"></select></div>  
+    <div class="field"><label>Nomor Peternak</label><input type="text" id="masterNoInput" placeholder="Contoh: 1"></div>  
+    <div class="field"><label>Nama Anggota (Pisah koma)</label><input type="text" id="masterMembersInput" placeholder="Contoh: Budi, Siti"></div>  
+    <button class="btn-action btn-green" onclick="saveMasterMember()">SIMPAN DATA PETERNAK</button>  
+  </div>  
+  <div class="card">  
+    <div class="card-title">Daftar Peternak Tersimpan</div>  
+    <div style="max-height:250px; overflow-y:auto;">  
+      <table>  
+        <thead><tr><th>Tim</th><th>No</th><th>Anggota</th><th>Aksi</th></tr></thead>  
+        <tbody id="masterTableBody"></tbody>  
+      </table>  
+    </div>  
+  </div>  
+</div>  
+
+<!-- SUB-TAB: PETUGAS LAPANGAN UD -->  
+<div id="subPetugasUd" class="sub-tab-content">  
+  <div class="card" style="border-color:#0284c7;">  
+    <div class="card-title" style="color:#0284c7;">🧑‍🌾 Tambah Nama Petugas Lapangan / Penerima Susu UD</div>  
+    <div class="field">  
+      <label>Nama Petugas</label>  
+      <input type="text" id="inputNamaPetugasBaru" placeholder="Contoh: Pak Slamet / Rian">  
+    </div>  
+    <div class="field">  
+      <label>Peran / Penempatan Tugas</label>  
+      <select id="inputPeranPetugas">  
+        <option value="Penerima Susu UD">Penerima Susu UD</option>  
+        <option value="Petugas Gudang Pakan">Petugas Gudang Pakan</option>  
+        <option value="Petugas Mobil Keliling">Petugas Mobil Keliling</option>  
+        <option value="Serbaguna / Umum">Serbaguna / Umum</option>  
+      </select>  
+    </div>  
+    <button class="btn-action" style="background:#0284c7;" onclick="savePetugasUd()">TAMBAH PETUGAS UD</button>  
+  </div>  
+  <div class="card">  
+    <div class="card-title">Daftar Petugas Lapangan UD Tersimpan</div>  
+    <div style="max-height:250px; overflow-y:auto;">  
+      <table>  
+        <thead><tr><th>Nama Petugas</th><th>Peran / Penempatan</th><th>Aksi</th></tr></thead>  
+        <tbody id="petugasUdTableBody"></tbody>  
+      </table>  
+    </div>  
+  </div>  
+</div>  
+
+<!-- SUB-TAB 2: TIM -->  
+<div id="subTim" class="sub-tab-content">  
+  <div class="card" style="border-color:var(--navy);">  
+    <div class="card-title" style="color:var(--navy);">👥 Pengaturan Tim & Nama Pengurus</div>  
+    <div class="field"><label>Pilih Tim</label><select id="teamConfigSelect" onchange="onTeamConfigSelectChange()"></select></div>  
+    <div class="field"><label>Nama Pengurus / Petugas Tim</label><input type="text" id="teamManagerInput" placeholder="Contoh: Bpk. Joko / Ahmad"></div>  
+    <button class="btn-action btn-green" style="margin-bottom:12px;" onclick="saveTeamManager()">SIMPAN NAMA PENGURUS TIM</button>  
+    <div style="border-top:2px solid var(--border); padding-top:14px; margin-top:14px;">  
+      <div class="split-grid">  
+        <button class="btn-action btn-blue" style="padding:14px; font-size:15px;" onclick="addTeam()">➕ Tambah Tim Baru</button>  
+        <button class="btn-action btn-red" style="padding:14px; font-size:15px;" onclick="removeTeam()">➖ Hapus Tim Terakhir</button>  
+      </div>  
+    </div>  
+  </div>  
+  <div class="card">  
+    <div class="card-title">Daftar Pengurus Tim Saat Ini</div>  
+    <table>  
+      <thead><tr><th>Tim</th><th>Nama Pengurus</th></tr></thead>  
+      <tbody id="teamManagerTableBody"></tbody>  
+    </table>  
+  </div>  
+</div>  
+
+<!-- SUB-TAB: HARGA SUSU -->  
+<div id="subHargaSusu" class="sub-tab-content">  
+  <div class="card" style="border-color:var(--green);">  
+    <div class="card-title" style="color:var(--green);">🥛 Pengaturan Harga Susu (UD vs Mobil)</div>  
+    <p style="font-size:14px; color:var(--muted); margin-top:0;">  
+      Sesuaikan harga per liter susu untuk setiap Grade (A, B, C, dll) di lokasi UD maupun Mobil Keliling:  
+    </p>  
+    <div class="field">  
+      <label>Pilih Grade Susu</label>  
+      <select id="priceGradeSelect" onchange="onPriceGradeChange()">  
+        <option value="A">Grade A</option>  
+        <option value="B">Grade B</option>  
+        <option value="C">Grade C</option>  
+      </select>  
+    </div>  
+    <div class="split-grid">  
+      <div class="field">  
+        <label>Harga di UD (Rp)</label>  
+        <input type="number" id="inputHargaUd" placeholder="0">  
+      </div>  
+      <div class="field">  
+        <label>Harga di Mobil (Rp)</label>  
+        <input type="number" id="inputHargaMobil" placeholder="0">  
+      </div>  
+    </div>  
+    <button class="btn-action btn-green" onclick="saveMilkPriceSetting()">SIMPAN PERUBAHAN HARGA SUSU</button>  
+  </div>  
+
+  <div class="card">  
+    <div class="card-title">Daftar Harga Susu Saat Ini</div>  
+    <table>  
+      <thead><tr><th>Grade</th><th>Harga UD (per Liter)</th><th>Harga Mobil (per Liter)</th></tr></thead>  
+      <tbody id="milkPriceTableBody"></tbody>  
+    </table>  
+  </div>  
+</div>  
+
+<!-- SUB-TAB 3: PAKAN -->  
+<div id="subPakan" class="sub-tab-content">  
+  <div class="card" style="border-color:var(--blue);">  
+    <div class="card-title" style="color:var(--blue);">💰 Tambah Barang / Pakan Baru</div>  
+    <div class="field"><label>Nama Barang / Pakan Baru</label><input type="text" id="newBarangName" placeholder="Contoh: Konsentrat"></div>  
+    <div class="split-grid">  
+      <div class="field"><label>Harga (Gudang)</label><input type="number" id="newBarangGudang" placeholder="0"></div>  
+      <div class="field"><label>Harga (Mobil)</label><input type="number" id="newBarangMobil" placeholder="0"></div>  
+    </div>  
+    <button class="btn-action btn-blue" onclick="addNewBarang()">TAMBAH BARANG / PAKAN</button>  
+  </div>  
+  <div class="card">  
+    <div class="card-title">Daftar Pakan / Barang yang Dijual</div>  
+    <div style="max-height:250px; overflow-y:auto;">  
+      <table>  
+        <thead><tr><th>Nama Barang</th><th>Harga Gudang</th><th>Harga Mobil</th><th>Aksi</th></tr></thead>  
+        <tbody id="feedListTableBody"></tbody>  
+      </table>  
+    </div>  
+  </div>  
+</div>  
+
+<!-- SUB-TAB 4: LAPORAN -->  
+<div id="subLaporan" class="sub-tab-content">  
+  <div class="card" style="border-color:var(--blue);">  
+    <div class="card-title" style="color:var(--blue);">📈 Laporan Keuangan Lengkap & Ringkasan</div>  
+    <div class="stats-grid">  
+      <div class="stat-box"><h4>Volume Susu Masuk</h4><p id="statTotalLiters">0 L</p></div>  
+      <div class="stat-box"><h4>Nilai Susu Masuk</h4><p id="statTotalMilkRp" style="color:var(--green);">Rp 0</p></div>  
+      <div class="stat-box"><h4>Penjualan Susu Keluar</h4><p id="statTotalSalesRp" style="color:var(--purple);">Rp 0</p></div>  
+      <div class="stat-box"><h4>Bon Pakan (Kredit)</h4><p id="statTotalFeedKredit" style="color:var(--red);">Rp 0</p></div>  
+    </div>  
+  </div>  
+  <div class="card" style="background:#f1f5f9; border-color:var(--navy);">  
+    <div class="card-title" style="margin-bottom:10px;">📊 Rekapitulasi Periode</div>  
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px;">  
+      <div style="background:#fff; padding:12px; border-radius:10px; border:1px solid var(--border);">  
+        <span style="font-size:11px; color:var(--muted); font-weight:800; text-transform:uppercase;">1 Minggu Terakhir</span>  
+        <p id="rekapMingguan" style="margin:4px 0 0; font-weight:900; color:var(--navy);">0 L | Rp 0</p>  
+      </div>  
+      <div style="background:#fff; padding:12px; border-radius:10px; border:1px solid var(--border);">  
+        <span style="font-size:11px; color:var(--muted); font-weight:800; text-transform:uppercase;">1 Bulan Terakhir</span>  
+        <p id="rekapBulanan" style="margin:4px 0 0; font-weight:900; color:var(--green);">0 L | Rp 0</p>  
+      </div>  
+    </div>  
+    <div id="rekapDetailKeuangan" style="background:#fff; padding:14px; border-radius:10px; border:1px solid var(--border); font-size:14px; font-weight:700; color:var(--navy);"></div>  
+  </div>  
+  <div class="card">  
+    <div class="card-title" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">  
+      <span>Log Semua Transaksi</span>  
+      <div style="display:flex; gap:6px;">  
+        <button class="btn-sm btn-green" onclick="downloadExcelCSV()">📥 Download Excel</button>  
+        <button class="btn-sm" style="background:var(--navy); color:#fff;" onclick="loadFinancialData()">Refresh</button>  
+      </div>  
+    </div>  
+    <div style="overflow-x:auto;">  
+      <table>  
+        <thead><tr><th>UD / Mobil</th><th>Jenis</th><th>Petugas</th><th>Peternak</th><th>Rincian</th><th>Nominal</th><th>Aksi</th></tr></thead>  
+        <tbody id="financialTableBody"><tr><td colspan="7" style="text-align:center; color:var(--muted);">Belum ada transaksi.</td></tr></tbody>  
+      </table>  
+    </div>  
+  </div>  
+</div>  
+
+<!-- SUB-TAB 5: PIN -->  
+<div id="subPinSetting" class="sub-tab-content">  
+  <div class="card" style="border-color:var(--red);">  
+    <div class="card-title" style="color:var(--red);">🔐 Ubah Sandi / PIN Keuangan</div>  
+    <div class="field"><label>PIN Baru (4 Digit)</label><input type="password" id="newPinInput" maxlength="4" placeholder="Contoh: 5678"></div>  
+    <button class="btn-action btn-red" onclick="changePinCode()">SIMPAN PIN BARU</button>  
+  </div>  
+</div>  
+
+<!-- SUB-TAB 6: KENDALA KARYAWAN -->  
+<div id="subKendalaAdminReport" class="sub-tab-content">  
+  <div class="card" style="border-color:var(--orange);">  
+    <div class="card-title" style="color:var(--orange);">⚠️ Pantau & Kelola Laporan Kendala Karyawan</div>  
+    <p style="font-size:14px; color:var(--muted); margin-top:0;">  
+      Bagian ini mencatat keluhan, kendala operasional lapangan, kerusakan aplikasi, atau masalah setoran:  
+    </p>  
+    <div style="max-height:300px; overflow-y:auto; border:1px solid var(--border); border-radius:10px; background:#fff;">  
+      <table>  
+        <thead><tr><th>Waktu</th><th>Pelapor</th><th>Isi Kendala</th><th>Aksi</th></tr></thead>  
+        <tbody id="adminKendalaTableBody">  
+          <tr><td colspan="4" style="text-align:center; color:var(--muted);">Belum ada laporan kendala masuk.</td></tr>  
+        </tbody>  
+      </table>  
+    </div>  
+  </div>  
+</div>  
+
+<!-- SUB-TAB 7: SETTING INFO -->  
+<div id="subSettingInfoAdmin" class="sub-tab-content">  
+  <div class="card" style="border-color:var(--blue);">  
+    <div class="card-title" style="color:var(--blue);">⚙️ Setting Info, Nomor WhatsApp & Lokasi UD</div>  
+    <p style="font-size:14px; color:var(--muted); margin-top:0;">  
+      Ubah informasi kontak resmi, nomor WhatsApp pusat, dan detail lokasi UD Pramono:  
+    </p>  
+    <div class="field">  
+      <label>Nomor WhatsApp Admin Utama</label>  
+      <input type="text" id="settingWaAdmin" placeholder="Contoh: 6281234567890">  
+    </div>  
+    <div class="field">  
+      <label>Nama / Judul UD & Cabang</label>  
+      <input type="text" id="settingNamaUd" placeholder="Contoh: UD Pramono Pusat Boyolali">  
+    </div>  
+    <div class="field">  
+      <label>Alamat Lengkap UD / Link Google Maps</label>  
+      <textarea id="settingAlamatUd" placeholder="Masukkan alamat lengkap atau link Google Maps..."></textarea>  
+    </div>  
+    <button class="btn-action btn-blue" onclick="saveAdminSettings()">SIMPAN PENGATURAN INFORMASI</button>  
+  </div>  
+</div>
+
+  </div>    <!-- HALAMAN 5: BANTUAN & KENDALA -->    <div id="tabBantuanKendala" class="tab-content">  
+    <div class="card" style="border-color:var(--orange);">  
+      <div class="card-title" style="color:var(--orange);">⚠️ Formulir Kirim Laporan Kendala Sistem</div>  
+      <p style="font-size:14px; color:var(--muted); margin-top:0;">  
+        Jika Anda mengalami kendala saat menginput susu/pakan atau masalah teknis aplikasi, laporkan melalui form di bawah ini:  
+      </p>  
+      <div class="field">  
+        <label>Nama Karyawan / Petugas</label>  
+        <input type="text" id="kendalaNamaPublik" placeholder="Nama Anda...">  
+      </div>  
+      <div class="field">  
+        <label>Deskripsi Kendala yang Dialami</label>  
+        <textarea id="kendalaPesanPublik" placeholder="Jelaskan masalah secara detail..."></textarea>  
+      </div>  
+      <button class="btn-action btn-orange" onclick="kirimLaporanKendalaPublik()">KIRIM LAPORAN KENDALA KE ADMIN</button>  
+    </div>  <div class="card" style="border-color:var(--green);">  
+  <div class="card-title" style="color:var(--green);">📞 Pusat Bantuan & Kontak Resmi</div>  
+  <div style="display:flex; flex-direction:column; gap:10px;" id="dynamicBantuanContainer"></div>  
+</div>  
+
+<div class="card" style="border-color:var(--blue);">  
+  <div class="card-title" style="color:var(--blue);">📍 Informasi & Alamat Lokasi UD Pramono</div>  
+  <p style="font-weight:700; color:var(--navy); margin-bottom:12px;" id="displayInfoAlamat">  
+    UD Pramono Pusat<br>  
+    <span style="font-weight:normal; color:var(--muted); font-size:14px;">Jl. Raya Peternakan Susu No. 45, Boyolali, Jawa Tengah</span>  
+  </p>  
+  <a href="https://maps.google.com/?q=UD+Pramono+Boyolali" target="_blank" class="btn-action btn-blue" style="padding:14px; font-size:16px;" id="displayMapsLink">🗺️ Buka Alamat di Google Maps</a>  
+</div>
+
+  </div>  </div>  <!-- MODAL PIN -->  <div id="pinModal" class="modal-overlay">  
+  <div class="pin-modal">  
+    <h3 style="margin:0 0 8px; color:var(--navy); font-size:18px;">Autorisasi Keuangan</h3>  
+    <p style="margin:0; font-size:13px; color:var(--muted);">Masukkan PIN Akses (Default: 1234)</p>  
+    <div class="pin-dots">  
+      <div class="pin-dot" id="dot0"></div><div class="pin-dot" id="dot1"></div><div class="pin-dot" id="dot2"></div><div class="pin-dot" id="dot3"></div>  
+    </div>  
+    <div class="pin-pad">  
+      <button class="pin-key" onclick="pressPin('1')">1</button><button class="pin-key" onclick="pressPin('2')">2</button><button class="pin-key" onclick="pressPin('3')">3</button>  
+      <button class="pin-key" onclick="pressPin('4')">4</button><button class="pin-key" onclick="pressPin('5')">5</button><button class="pin-key" onclick="pressPin('6')">6</button>  
+      <button class="pin-key" onclick="pressPin('7')">7</button><button class="pin-key" onclick="pressPin('8')">8</button><button class="pin-key" onclick="pressPin('9')">9</button>  
+      <button class="pin-key" onclick="clearPin()" style="font-size:14px; background:#fee2e2; color:var(--red);">C</button>  
+      <button class="pin-key" onclick="pressPin('0')">0</button>  
+      <button class="pin-key" onclick="closePinModal()" style="font-size:14px; background:#e2e8f0;">✕</button>  
+    </div>  
+  </div>  
+</div>  <div id="toast" class="toast">Notifikasi</div>  <script>  
+// --- KONFIGURASI URL GOOGLE APPS SCRIPT CLOUD ---  
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwqKaohqRyPHMYtoDwL7YJ4G2JeFHgCc3NFTnVYNmwQr0mHG0P1F1lQOZR7KHYOcRsTBg/exec';  
+  
+async function kirimKeServer(payloadData) {  
+    try {  
+        showToast("Mendeteksi lokasi & menyimpan ke Spreadsheet...");  
+        const response = await fetch(SCRIPT_URL, {  
+            method: 'POST',  
+            mode: 'no-cors',  
+            headers: {  
+                'Content-Type': 'text/plain;charset=utf-8',  
+            },  
+            body: JSON.stringify(payloadData)  
+        });  
+  
+        showToast("✅ Berhasil Simpan & Kirim Lokasi!");  
+        return true;  
+    } catch (error) {  
+        console.error("Error:", error);  
+        alert("Terjadi kesalahan jaringan.");  
+        return false;  
+    }  
+}  
+  
+// Fungsi bantu mendeteksi GPS browser  
+function ambilLokasiUser(callback) {  
+    if (navigator.geolocation) {  
+        navigator.geolocation.getCurrentPosition(  
+            (position) => {  
+                let lat = position.coords.latitude;  
+                let lon = position.coords.longitude;  
+                callback(lat, lon);  
+            },  
+            (error) => {  
+                console.warn("Gagal mendeteksi GPS: ", error.message);  
+                callback("-", "-");  
+            },  
+            { timeout: 10000, enableHighAccuracy: true }  
+        );  
+    } else {  
+        callback("-", "-");  
+    }  
+}  
+  
+let defaultTeams = ["Tim 1", "Tim 2"];  
+let defaultTeamManagers = { "Tim 1": "Belum diatur", "Tim 2": "Belum diatur" };  
+let defaultMasterData = [  
+  { team: "Tim 1", no: "1", members: ["Budi", "Siti"] },  
+  { team: "Tim 2", no: "101", members: ["Ahmad"] }  
+];  
+  
+let defaultPetugasUd = [  
+  { nama: "Slamet Riyadi", peran: "Penerima Susu UD" },  
+  { nama: "Budi Santoso", peran: "Petugas Gudang Pakan" }  
+];  
+  
+let defaultPrices = {  
+  milk: {  
+    A: { UD: 8500, Mobil: 8300 },  
+    B: { UD: 8350, Mobil: 8150 },  
+    C: { UD: 8000, Mobil: 7800 }  
+  },  
+  feed: {  
+    Polar: { GUDANG: 210000, Mobil: 215000 },  
+    Ampas: { GUDANG: 850, Mobil: 900 },  
+    Singkong: { GUDANG: 3000, Mobil: 3100 },  
+    Garam: { GUDANG: 20000, Mobil: 21000 }  
+  }  
+};  
+  
+let teamsList = JSON.parse(localStorage.getItem("ud_teams_v6")) || defaultTeams;  
+let teamManagers = JSON.parse(localStorage.getItem("ud_team_managers_v6")) || defaultTeamManagers;  
+let masterData = JSON.parse(localStorage.getItem("ud_master_peternak_v6")) || defaultMasterData;  
+let petugasUdList = JSON.parse(localStorage.getItem("ud_petugas_list_v1")) || defaultPetugasUd;  
+let pricesData = JSON.parse(localStorage.getItem("ud_prices_v6")) || defaultPrices;  
+let transactions = JSON.parse(localStorage.getItem("ud_transactions_v6")) || [];  
+let kendalaList = JSON.parse(localStorage.getItem("ud_kendala_list_v1")) || [];  
+let adminPinCode = localStorage.getItem("ud_admin_pin_v6") || "1234";  
+  
+let udSettings = JSON.parse(localStorage.getItem("ud_settings_v1")) || {  
+  waAdmin: "6281234567890",  
+  namaUd: "UD Pramono Pusat Boyolali",  
+  alamat: "Jl. Raya Peternakan Susu No. 45, Boyolali, Jawa Tengah"  
+};  
+  
+let enteredPin = "", pendingTargetTab = null, pendingTargetBtn = null;  
+let selMilkLoc = "UD", selMilkTeam = teamsList[0] || "Tim 1", selMilkNo = "", selMilkMember = "";  
+let selFeedLoc = "GUDANG", selFeedPay = "Kredit", selFeedTeam = teamsList[0] || "Tim 1", selFeedNo = "", selFeedMember = "";  
+  
+function initApp(){  
+  if(!teamsList.includes(selMilkTeam)) selMilkTeam = teamsList[0] || "Tim 1";  
+  if(!teamsList.includes(selFeedTeam)) selFeedTeam = teamsList[0] || "Tim 1";  
+  
+  teamsList.forEach(t => { if(!teamManagers[t]) teamManagers[t] = "Belum diatur"; });  
+  
+  updateTeamsUI();  
+  renderTeamGrid('Milk');  
+  renderTeamGrid('Feed');  
+  renderMasterTable();  
+  renderPetugasUdTable();  
+  populatePetugasDropdowns();  
+  renderFeedListTable();  
+  renderMilkPriceTable();  
+  onPriceGradeChange();  
+  renderTeamManagerTable();  
+  populateFeedDropdown();  
+  setMilkLocation('UD');  
+  setFeedLocation('GUDANG');  
+  renderBantuanPublicUI();  
+  loadAdminKendalaTable();  
+  loadAdminSettingsUI();  
+}  
+  
+function updateTeamsUI(){  
+  const masterTeamSelect = document.getElementById('masterTeamSelect');  
+  if(masterTeamSelect) masterTeamSelect.innerHTML = teamsList.map(t => `<option value="${t}">${t}</option>`).join("");  
+    
+  const teamConfigSelect = document.getElementById('teamConfigSelect');  
+  if(teamConfigSelect) teamConfigSelect.innerHTML = teamsList.map(t => `<option value="${t}">${t} (${teamManagers[t] || 'Belum diatur'})</option>`).join("");  
+    
+  localStorage.setItem("ud_teams_v6", JSON.stringify(teamsList));  
+  localStorage.setItem("ud_team_managers_v6", JSON.stringify(teamManagers));  
+}  
+  
+function addTeam(){  
+  let newTeamName = `Tim ${teamsList.length + 1}`;  
+  teamsList.push(newTeamName);  
+  teamManagers[newTeamName] = "Belum diatur";  
+  updateTeamsUI();  
+  renderTeamGrid('Milk'); renderTeamGrid('Feed'); renderTeamManagerTable();  
+  showToast(`✅ Berhasil menambah ${newTeamName}!`);  
+}  
+  
+function removeTeam(){  
+  if(teamsList.length <= 1){ showToast("⚠️ Minimal harus ada 1 Tim!"); return; }  
+  let removed = teamsList.pop();  
+  delete teamManagers[removed];  
+  updateTeamsUI();  
+  if(selMilkTeam === removed) selMilkTeam = teamsList[0];  
+  if(selFeedTeam === removed) selFeedTeam = teamsList[0];  
+  renderTeamGrid('Milk'); renderTeamGrid('Feed'); renderTeamManagerTable();  
+  showToast(`🗑️ ${removed} dihapus.`);  
+}  
+  
+function onTeamConfigSelectChange(){  
+  let selTeam = document.getElementById('teamConfigSelect').value;  
+  document.getElementById('teamManagerInput').value = teamManagers[selTeam] === "Belum diatur" ? "" : teamManagers[selTeam];  
+}  
+  
+function saveTeamManager(){  
+  let selTeam = document.getElementById('teamConfigSelect').value;  
+  let managerName = document.getElementById('teamManagerInput').value.trim();  
+  if(!managerName){ showToast("⚠️ Masukkan nama pengurus!"); return; }  
+  
+  teamManagers[selTeam] = managerName;  
+  updateTeamsUI();  
+  renderTeamManagerTable();  
+  showToast(`✅ Pengurus ${selTeam} Disimpan!`);  
+}  
+  
+function renderTeamManagerTable(){  
+  const tbody = document.getElementById('teamManagerTableBody');  
+  if(tbody) tbody.innerHTML = teamsList.map(t => `<tr><td><b>${t}</b></td><td style="color:var(--navy); font-weight:bold;">${teamManagers[t] || 'Belum diatur'}</td></tr>`).join("");  
+}  
+  
+// --- FUNGSI PENGELOLAAN PETUGAS UD ---  
+function savePetugasUd(){  
+  let nama = document.getElementById('inputNamaPetugasBaru').value.trim();  
+  let peran = document.getElementById('inputPeranPetugas').value;  
+  if(!nama){ showToast("⚠️ Masukkan nama petugas!"); return; }  
+  
+  petugasUdList.push({ nama: nama, peran: peran });  
+  localStorage.setItem("ud_petugas_list_v1", JSON.stringify(petugasUdList));  
+  document.getElementById('inputNamaPetugasBaru').value = "";  
+  renderPetugasUdTable();  
+  populatePetugasDropdowns();  
+  showToast("✅ Petugas UD Berhasil Ditambahkan!");  
+}  
+  
+function renderPetugasUdTable(){  
+  const tbody = document.getElementById('petugasUdTableBody');  
+  if(!tbody) return;  
+  if(petugasUdList.length === 0){  
+    tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; color:var(--muted);">Belum ada petugas terdaftar.</td></tr>`;  
+    return;  
+  }  
+  tbody.innerHTML = petugasUdList.map((p, index) => `  
+    <tr>  
+      <td><b>${p.nama}</b></td>  
+      <td><span class="badge badge-ud">${p.peran}</span></td>  
+      <td><button class="btn-sm btn-del" onclick="deletePetugasUd(${index})">Hapus</button></td>  
+    </tr>  
+  `).join("");  
+}  
+  
+function deletePetugasUd(index){  
+  if(confirm("Yakin ingin menghapus petugas ini?")){  
+    petugasUdList.splice(index, 1);  
+    localStorage.setItem("ud_petugas_list_v1", JSON.stringify(petugasUdList));  
+    renderPetugasUdTable();  
+    populatePetugasDropdowns();  
+    showToast("🗑️ Petugas dihapus.");  
+  }  
+}  
+  
+function populatePetugasDropdowns(){  
+  const selSusu = document.getElementById('selectPetugasUd');  
+  const selPakan = document.getElementById('selectPetugasPakan');  
+    
+  let optionsHtml = petugasUdList.length > 0   
+    ? petugasUdList.map(p => `<option value="${p.nama}">${p.nama} (${p.peran})</option>`).join("")  
+    : `<option value="Umum">Belum ada petugas (Default)</option>`;  
+  
+  if(selSusu) selSusu.innerHTML = optionsHtml;  
+  if(selPakan) selPakan.innerHTML = optionsHtml;  
+}  
+  
+function onPriceGradeChange(){  
+  let grade = document.getElementById('priceGradeSelect').value;  
+  if(!pricesData.milk[grade]) pricesData.milk[grade] = { UD: 0, Mobil: 0 };  
+  document.getElementById('inputHargaUd').value = pricesData.milk[grade].UD;  
+  document.getElementById('inputHargaMobil').value = pricesData.milk[grade].Mobil;  
+}  
+  
+function saveMilkPriceSetting(){  
+  let grade = document.getElementById('priceGradeSelect').value;  
+  let hUd = parseFloat(document.getElementById('inputHargaUd').value) || 0;  
+  let hMob = parseFloat(document.getElementById('inputHargaMobil').value) || 0;  
+  
+  pricesData.milk[grade] = { UD: hUd, Mobil: hMob };  
+  localStorage.setItem("ud_prices_v6", JSON.stringify(pricesData));  
+  renderMilkPriceTable();  
+  showToast(`✅ Harga Susu Grade ${grade} Berhasil Diperbarui!`);  
+}  
+  
+function renderMilkPriceTable(){  
+  const tbody = document.getElementById('milkPriceTableBody');  
+  if(!tbody) return;  
+  let grades = Object.keys(pricesData.milk);  
+  tbody.innerHTML = grades.map(g => `  
+    <tr>  
+      <td><b>Grade ${g}</b></td>  
+      <td>Rp ${pricesData.milk[g].UD.toLocaleString("id-ID")}</td>  
+      <td>Rp ${pricesData.milk[g].Mobil.toLocaleString("id-ID")}</td>  
+    </tr>  
+  `).join("");  
+}  
+  
+function switchTab(tabId, btnElement){  
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));  
+  document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));  
+  document.getElementById(tabId).classList.add('active');  
+  if(btnElement) btnElement.classList.add('active');  
+}  
+  
+function switchSubTab(subId, btnElement){  
+  document.querySelectorAll('.sub-tab-content').forEach(el => el.classList.remove('active'));  
+  document.querySelectorAll('.sub-tab-btn').forEach(el => el.classList.remove('active'));  
+  document.getElementById(subId).classList.add('active');  
+  btnElement.classList.add('active');  
+}  
+  
+function requestPin(tabId, btnElement){  
+  pendingTargetTab = tabId; pendingTargetBtn = btnElement;  
+  enteredPin = ""; updatePinDots();  
+  document.getElementById('pinModal').classList.add('show');  
+}  
+  
+function closePinModal(){ document.getElementById('pinModal').classList.remove('show'); }  
+  
+function pressPin(num){  
+  if(enteredPin.length < 4){  
+    enteredPin += num; updatePinDots();  
+    if(enteredPin.length === 4){  
+      setTimeout(() => {  
+        if(enteredPin === adminPinCode){  
+          closePinModal();  
+          switchTab(pendingTargetTab, pendingTargetBtn);  
+          renderMasterTable(); renderPetugasUdTable(); updateTeamsUI(); renderFeedListTable(); renderMilkPriceTable(); renderTeamManagerTable(); loadFinancialData(); loadAdminKendalaTable();  
+        } else {  
+          showToast("❌ PIN Salah!"); enteredPin = ""; updatePinDots();  
+        }  
+      }, 200);  
+    }  
+  }  
+}  
+  
+function clearPin(){ enteredPin = ""; updatePinDots(); }  
+function updatePinDots(){  
+  for(let i=0; i<4; i++){  
+    let dot = document.getElementById(`dot${i}`);  
+    if(dot) {  
+      if(i < enteredPin.length) dot.classList.add('filled'); else dot.classList.remove('filled');  
+    }  
+  }  
+}  
+  
+function changePinCode(){  
+  const newPin = document.getElementById('newPinInput').value.trim();  
+  if(newPin.length !== 4 || isNaN(newPin)){ showToast("⚠️ PIN harus tepat 4 digit angka!"); return; }  
+  adminPinCode = newPin;  
+  localStorage.setItem("ud_admin_pin_v6", adminPinCode);  
+  document.getElementById('newPinInput').value = "";  
+  showToast("🔐 PIN Keuangan Berhasil Diubah!");  
+}  
+  
+function kirimLaporanKendalaPublik(){  
+  let nama = document.getElementById('kendalaNamaPublik').value.trim();  
+  let pesan = document.getElementById('kendalaPesanPublik').value.trim();  
+  if(!nama || !pesan){ showToast("⚠️ Harap isi nama dan deskripsi kendala!"); return; }  
+  
+  let kendalaObj = {  
+    id: 'KND-' + Date.now(),  
+    timestamp: Date.now(),  
+    nama: nama,  
+    pesan: pesan  
+  };  
+  
+  kendalaList.unshift(kendalaObj);  
+  localStorage.setItem("ud_kendala_list_v1", JSON.stringify(kendalaList));  
+  document.getElementById('kendalaNamaPublik').value = "";  
+  document.getElementById('kendalaPesanPublik').value = "";  
+  
+  showToast("✅ Laporan kendala berhasil dikirim!");  
+  loadAdminKendalaTable();  
+  
+  let waUrl = `https://wa.me/${udSettings.waAdmin}?text=${encodeURIComponent(`*LAPORAN KENDALA SISTEM*\n\nNama: ${nama}\nKendala:\n${pesan}`)}`;  
+  window.open(waUrl, '_blank');  
+}  
+  
+function loadAdminKendalaTable(){  
+  const tbody = document.getElementById('adminKendalaTableBody');  
+  if(!tbody) return;  
+  if(kendalaList.length === 0){  
+    tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--muted);">Belum ada laporan kendala masuk.</td></tr>`;  
+    return;  
+  }  
+  tbody.innerHTML = kendalaList.map(k => {  
+    let dateStr = new Date(k.timestamp).toLocaleString("id-ID");  
+    return `  
+      <tr>  
+        <td><span style="font-size:11px; color:var(--muted);">${dateStr}</span></td>  
+        <td><b>${k.nama}</b></td>  
+        <td>${k.pesan}</td>  
+        <td><button class="btn-sm btn-del" onclick="deleteKendala('${k.id}')">Hapus</button></td>  
+      </tr>  
+    `;  
+  }).join("");  
+}  
+  
+function deleteKendala(id){  
+  if(confirm("Hapus laporan kendala ini?")){  
+    kendalaList = kendalaList.filter(k => k.id !== id);  
+    localStorage.setItem("ud_kendala_list_v1", JSON.stringify(kendalaList));  
+    loadAdminKendalaTable();  
+    showToast("🗑️ Laporan kendala dihapus.");  
+  }  
+}  
+  
+function loadAdminSettingsUI(){  
+  if(document.getElementById('settingWaAdmin')) document.getElementById('settingWaAdmin').value = udSettings.waAdmin;  
+  if(document.getElementById('settingNamaUd')) document.getElementById('settingNamaUd').value = udSettings.namaUd;  
+  if(document.getElementById('settingAlamatUd')) document.getElementById('settingAlamatUd').value = udSettings.alamat;  
+}  
+  
+function saveAdminSettings(){  
+  let wa = document.getElementById('settingWaAdmin').value.trim();  
+  let nama = document.getElementById('settingNamaUd').value.trim();  
+  let alamat = document.getElementById('settingAlamatUd').value.trim();  
+  if(!wa || !nama || !alamat){ showToast("⚠️ Semua field pengaturan harus diisi!"); return; }  
+  
+  udSettings = { waAdmin: wa, namaUd: nama, alamat: alamat };  
+  localStorage.setItem("ud_settings_v1", JSON.stringify(udSettings));  
+  renderBantuanPublicUI();  
+  showToast("⚙️ Pengaturan Info & Lokasi Berhasil Disimpan!");  
+}  
+  
+function renderBantuanPublicUI(){  
+  const container = document.getElementById('dynamicBantuanContainer');  
+  if(container) {  
+    container.innerHTML = `  
+      <a href="https://wa.me/${udSettings.waAdmin}" target="_blank" class="btn-action btn-green" style="padding:14px; font-size:16px;">💬 Chat Admin Utama (${udSettings.waAdmin})</a>  
+    `;  
+  }  
+  if(document.getElementById('displayInfoAlamat')) {  
+    document.getElementById('displayInfoAlamat').innerHTML = `  
+      <b>${udSettings.namaUd}</b><br>  
+      <span style="font-weight:normal; color:var(--muted); font-size:14px;">${udSettings.alamat}</span>  
+    `;  
+  }  
+  if(document.getElementById('displayMapsLink')) {  
+    document.getElementById('displayMapsLink').href = `https://maps.google.com/?q=${encodeURIComponent(udSettings.namaUd + " " + udSettings.alamat)}`;  
+  }  
+}  
+  
+function setMilkLocation(loc){  
+  selMilkLoc = loc;  
+  document.getElementById('btnLocUdSusu').className = loc === 'UD' ? "split-btn selected-ud" : "split-btn";  
+  document.getElementById('btnLocMobSusu').className = loc === 'Mobil' ? "split-btn selected-mob" : "split-btn";  
+  document.getElementById('wrapperTimMilk').style.display = (loc === 'UD') ? 'none' : 'block';  
+  // Petugas penerima susu hanya muncul khusus di UD langsung  
+  document.getElementById('wrapperPetugasUd').style.display = (loc === 'UD') ? 'block' : 'none';  
+  populateNoDropdown('Milk');  
+}  
+  
+function setFeedLocation(loc){  
+  selFeedLoc = loc;  
+  document.getElementById('btnLocUdFeed').className = loc === 'GUDANG' ? "split-btn selected-ud" : "split-btn";  
+  document.getElementById('btnLocMobFeed').className = loc === 'Mobil' ? "split-btn selected-mob" : "split-btn";  
+  document.getElementById('wrapperTimFeed').style.display = (loc === 'GUDANG') ? 'none' : 'block';  
+  populateNoDropdown('Feed');  
+}  
+  
+function setFeedPayment(method){  
+  selFeedPay = method;  
+  document.getElementById('btnPayKredit').className = method === 'Kredit' ? "split-btn selected-kredit" : "split-btn";  
+  document.getElementById('btnPayCash').className = method === 'Cash' ? "split-btn selected-cash" : "split-btn";  
+}  
+  
+function renderTeamGrid(type){  
+  const selTeam = type === 'Milk' ? selMilkTeam : selFeedTeam;  
+  const container = document.getElementById(`teamGrid${type}`);  
+  if(container) {  
+    container.innerHTML = teamsList.map(t => `<button class="grid-btn ${t === selTeam ? 'selected' : ''}" onclick="selectTeam('${type}', '${t}')">${t.replace('Tim ', 'T-')}</button>`).join("");  
+  }  
+  populateNoDropdown(type);  
+}  
+  
+function selectTeam(type, teamName){  
+  if(type === 'Milk') selMilkTeam = teamName; else selFeedTeam = teamName;  
+  renderTeamGrid(type);  
+}  
+  
+function populateNoDropdown(type){  
+  const selectElem = document.getElementById(type === 'Milk' ? 'selectNoMilk' : 'selectNoFeed');  
+  if(!selectElem) return;  
+  let filtered = [];  
+  const loc = type === 'Milk' ? selMilkLoc : selFeedLoc;  
+  if((type === 'Milk' && loc === 'UD') || (type === 'Feed' && loc === 'GUDANG')){  
+    let uniqueNos = [...new Set(masterData.map(d => d.no))];  
+    filtered = uniqueNos.map(n => ({ no: n }));  
+  } else {  
+    const selTeam = type === 'Milk' ? selMilkTeam : selFeedTeam;  
+    filtered = masterData.filter(d => d.team === selTeam);  
+  }  
+    
+  if(filtered.length === 0){  
+    selectElem.innerHTML = `<option value="">-- Belum ada nomor peternak --</option>`;  
+    if(type === 'Milk') { selMilkNo = ""; selMilkMember = ""; } else { selFeedNo = ""; selFeedMember = ""; }  
+    renderMemberGrid(type);  
+    return;  
+  }  
+  
+  selectElem.innerHTML = filtered.map(d => `<option value="${d.no}">Nomor Peternak ${d.no}</option>`).join("");  
+  if(type === 'Milk') selMilkNo = filtered[0].no; else selFeedNo = filtered[0].no;  
+  renderMemberGrid(type);  
+}  
+  
+function onMilkNoChange(){ selMilkNo = document.getElementById('selectNoMilk').value; renderMemberGrid('Milk'); }  
+function onFeedNoChange(){ selFeedNo = document.getElementById('selectNoFeed').value; renderMemberGrid('Feed'); }  
+  
+function renderMemberGrid(type){  
+  const selNo = type === 'Milk' ? selMilkNo : selFeedNo;  
+  const container = document.getElementById(`memberGrid${type}`);  
+  if(!container) return;  
+  const loc = type === 'Milk' ? selMilkLoc : selFeedLoc;  
+    
+  let matchingData = [];  
+  if((type === 'Milk' && loc === 'UD') || (type === 'Feed' && loc === 'GUDANG')){  
+    matchingData = masterData.filter(d => d.no === selNo);  
+  } else {  
+    let selTeam = type === 'Milk' ? selMilkTeam : selFeedTeam;  
+    matchingData = masterData.filter(d => d.team === selTeam && d.no === selNo);  
+  }  
+  
+  let allMembers = [];  
+  matchingData.forEach(d => { allMembers = allMembers.concat(d.members); });  
+  allMembers = [...new Set(allMembers)];  
+    
+  if(allMembers.length === 0){  
+    container.innerHTML = `<span style="color:var(--muted); font-size:13px;">Tidak ada anggota.</span>`;  
+    if(type === 'Milk') selMilkMember = ""; else selFeedMember = "";  
+    updateSelectionInfo(type);  
+    return;  
+  }  
+  
+  let currentSel = type === 'Milk' ? selMilkMember : selFeedMember;  
+  if(!allMembers.includes(currentSel)) currentSel = allMembers[0];  
+  if(type === 'Milk') selMilkMember = currentSel; else selFeedMember = currentSel;  
+  
+  container.innerHTML = allMembers.map(m => `<button class="member-btn ${m === currentSel ? 'selected' : ''}" onclick="selectMember('${type}', '${m}')">${m}</button>`).join("");  
+  updateSelectionInfo(type);  
+}  
+  
+function selectMember(type, memberName){  
+  if(type === 'Milk') selMilkMember = memberName; else selFeedMember = memberName;  
+  renderMemberGrid(type);  
+}  
+  
+function updateSelectionInfo(type){  
+  const selNo = type === 'Milk' ? selMilkNo : selFeedNo;  
+  const selMem = type === 'Milk' ? selMilkMember : selFeedMember;  
+  const loc = type === 'Milk' ? selMilkLoc : selFeedLoc;  
+  let infoTxt = (type === 'Milk' && loc === 'UD') || (type === 'Feed' && loc === 'GUDANG') ? `${loc === 'UD' ? '🏢 UD' : '🏢 Gudang'} • No. ${selNo || '-'}` : `📍 ${type === 'Milk' ? selMilkTeam : selFeedTeam} • No. ${selNo || '-'}`;  
+  if(document.getElementById(`info${type}`)) {  
+    document.getElementById(`info${type}`).innerHTML = `${infoTxt} ➔ 👤 Nama: <span style="color:var(--green);">${selMem || '-'}</span>`;  
+  }  
+}  
+  
+function populateFeedDropdown(){  
+  const sel = document.getElementById('inputTypePakan');  
+  if(!sel) return;  
+  let keys = Object.keys(pricesData.feed);  
+  sel.innerHTML = keys.map(k => `<option value="${k}">${k}</option>`).join("");  
+}  
+  
+function addNewBarang(){  
+  const name = document.getElementById('newBarangName').value.trim();  
+  const hGudang = parseFloat(document.getElementById('newBarangGudang').value) || 0;  
+  const hMobil = parseFloat(document.getElementById('newBarangMobil').value) || 0;  
+  if(!name){ showToast("⚠️ Masukkan nama barang!"); return; }  
+  
+  pricesData.feed[name] = { GUDANG: hGudang, Mobil: hMobil };  
+  localStorage.setItem("ud_prices_v6", JSON.stringify(pricesData));  
+  populateFeedDropdown(); renderFeedListTable();  
+  document.getElementById('newBarangName').value = "";  
+  document.getElementById('newBarangGudang').value = "";  
+  document.getElementById('newBarangMobil').value = "";  
+  showToast("✅ Barang Baru Berhasil Ditambah!");  
+}  
+  
+function renderFeedListTable(){  
+  const tbody = document.getElementById('feedListTableBody');  
+  if(!tbody) return;  
+  let keys = Object.keys(pricesData.feed);  
+  if(keys.length === 0){ tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--muted);">Belum ada barang.</td></tr>`; return; }  
+  tbody.innerHTML = keys.map(k => `  
+    <tr>  
+      <td><b>${k}</b></td>  
+      <td>Rp ${pricesData.feed[k].GUDANG.toLocaleString("id-ID")}</td>  
+      <td>Rp ${pricesData.feed[k].Mobil.toLocaleString("id-ID")}</td>  
+      <td><button class="btn-sm btn-del" onclick="deleteFeedItem('${k}')">Hapus</button></td>  
+    </tr>  
+  `).join("");  
+}  
+  
+function deleteFeedItem(itemName){  
+  if(confirm(`Yakin ingin menghapus ${itemName}?`)){  
+    delete pricesData.feed[itemName];  
+    localStorage.setItem("ud_prices_v6", JSON.stringify(pricesData));  
+    populateFeedDropdown(); renderFeedListTable();  
+    showToast(`🗑️ ${itemName} dihapus.`);  
+  }  
+}  
+  
+function saveMilkTransactionWithLocation(){  
+  const liters = parseFloat(document.getElementById('inputLiters').value);  
+  const grade = document.getElementById('inputGrade').value;  
+  // Petugas hanya diambil jika di UD langsung  
+  const petugas = (selMilkLoc === 'UD') ? document.getElementById('selectPetugasUd').value : 'Mobil Keliling';  
+  if(!selMilkNo || !selMilkMember){ showToast("⚠️ Pilih nomor dan nama peternak!"); return; }  
+  if(!liters || liters <= 0){ showToast("⚠️ Masukkan jumlah liter dengan benar!"); return; }  
+  
+  ambilLokasiUser((lat, lon) => {  
+    sendMilkData(liters, grade, petugas, lat, lon);  
+  });  
+}  
+  
+function sendMilkData(liters, grade, petugas, lat, lon){  
+  let pricePerLiter = pricesData.milk[grade] ? pricesData.milk[grade][selMilkLoc] : 0;  
+  let nominal = liters * pricePerLiter;  
+  let teamVal = selMilkLoc === 'UD' ? "UD" : selMilkTeam;  
+  const txId = 'TRX-' + Date.now();  
+  let gpsStr = (lat !== "-") ? `${lat}, ${lon}` : "Tidak diizinkan/GPS Mati";  
+  
+  kirimKeServer({  
+    action: "save_transaction",  
+    id: txId,  
+    type: "SUSU",  
+    location: selMilkLoc,  
+    team: teamVal,  
+    no: selMilkNo,  
+    memberName: selMilkMember,  
+    detail: `${selMilkMember} : ${liters} L (Grade ${grade}) [Petugas: ${petugas}]`,  
+    liters: liters,  
+    payment: "Potong Susu / Tagihan",  
+    nominal: nominal,  
+    operator: petugas,  
+    latitude: lat,  
+    longitude: lon  
+  });  
+  
+  const tx = {  
+    id: txId,  
+    timestamp: Date.now(),  
+    location: selMilkLoc,  
+    type: 'SUSU',  
+    team: teamVal,  
+    no: selMilkNo,  
+    memberName: selMilkMember,  
+    petugas: petugas,  
+    label: `${teamVal} (No. ${selMilkNo})`,  
+    detail: `${selMilkMember} : ${liters} L (Grade ${grade})`,  
+    gps: gpsStr,  
+    nominal: nominal,  
+    isPlus: true,  
+    litersVal: liters  
+  };  
+  
+  transactions.unshift(tx);  
+  localStorage.setItem("ud_transactions_v6", JSON.stringify(transactions));  
+  document.getElementById('inputLiters').value = "";  
+  showToast("✅ Setoran Susu Berhasil Disimpan!");  
+}  
+  
+// --- FUNGSI PENJUALAN SUSU (KELUAR) ---  
+function saveSalesTransaction(){  
+  const hargaJual = parseFloat(document.getElementById('inputHargaJualSusu').value) || 0;  
+  const literJual = parseFloat(document.getElementById('inputLiterJualSusu').value) || 0;  
+  const pembeli = document.getElementById('inputPembeliSusu').value.trim();  
+  
+  if(!hargaJual || hargaJual <= 0){ showToast("⚠️ Masukkan harga jual susu per liter!"); return; }  
+  if(!literJual || literJual <= 0){ showToast("⚠️ Masukkan jumlah literan!"); return; }  
+  if(!pembeli){ showToast("⚠️ Masukkan nama pembeli!"); return; }  
+  
+  let nominalTotal = hargaJual * literJual;  
+  const txId = 'TRX-SALES-' + Date.now();  
+  
+  ambilLokasiUser((lat, lon) => {  
+    kirimKeServer({  
+      action: "save_transaction",  
+      id: txId,  
+      type: "PENJUALAN SUSU",  
+      location: "UD",  
+      team: "Pusat",  
+      no: "-",  
+      memberName: pembeli,  
+      detail: `Jual ke ${pembeli} : ${literjual || literJual} L @Rp${hargaJual}`,  
+      liters: literJual,  
+      payment: "Cash / Transfer",  
+      nominal: nominalTotal,  
+      operator: "Admin UD",  
+      latitude: lat,  
+      longitude: lon  
+    });  
+  
+    const tx = {  
+      id: txId,  
+      timestamp: Date.now(),  
+      location: 'UD',  
+      type: 'PENJUALAN',  
+      team: 'Pusat',  
+      no: '-',  
+      memberName: pembeli,  
+      petugas: 'Admin UD',  
+      label: `Pembeli: ${pembeli}`,  
+      detail: `${literJual} Liter @Rp ${hargaJual.toLocaleString("id-ID")}`,  
+      nominal: nominalTotal,  
+      isPlus: true,  
+      litersVal: 0  
+    };  
+  
+    transactions.unshift(tx);  
+    localStorage.setItem("ud_transactions_v6", JSON.stringify(transactions));  
+  
+    document.getElementById('inputHargaJualSusu').value = "";  
+    document.getElementById('inputLiterJualSusu').value = "";  
+    document.getElementById('inputPembeliSusu').value = "";  
+    showToast("✅ Penjualan Susu Berhasil Disimpan!");  
+  });  
+}  
+  
+function saveFeedTransactionWithLocation(){  
+  const operator = document.getElementById('selectPetugasPakan').value;  
+  const typePakan = document.getElementById('inputTypePakan').value;  
+  const qty = parseFloat(document.getElementById('inputQtyPakan').value);  
+  if(!selFeedNo || !selFeedMember){ showToast("⚠️ Pilih nomor dan nama peternak!"); return; }  
+  if(!qty || qty <= 0){ showToast("⚠️ Masukkan jumlah kuantitas!"); return; }  
+  
+  ambilLokasiUser((lat, lon) => {  
+    sendFeedData(operator, typePakan, qty, lat, lon);  
+  });  
+}  
+  
+function sendFeedData(operator, typePakan, qty, lat, lon){  
+  let priceKey = selFeedLoc === 'GUDANG' ? 'GUDANG' : 'Mobil';  
+  let pricePerUnit = pricesData.feed[typePakan][priceKey];  
+  let nominal = qty * pricePerUnit;  
+  let locLabel = selFeedLoc === 'GUDANG' ? 'Gudang' : 'Mobil';  
+  let teamVal = selFeedLoc === 'GUDANG' ? 'Gudang' : selFeedTeam;  
+  const txId = 'TRX-' + Date.now();  
+  let gpsStr = (lat !== "-") ? `${lat}, ${lon}` : "Tidak diizinkan/GPS Mati";  
+  
+  kirimKeServer({  
+    action: "save_transaction",  
+    id: txId,  
+    type: "PAKAN (" + typePakan + ")",  
+    location: locLabel,  
+    team: teamVal,  
+    no: selFeedNo,  
+    memberName: selFeedMember,  
+    detail: `${selFeedMember} : ${qty} ${typePakan} (${selFeedPay}) [Petugas: ${operator}]`,  
+    liters: 0,  
+    payment: selFeedPay,  
+    nominal: nominal,  
+    operator: operator,  
+    latitude: lat,  
+    longitude: lon  
+  });  
+  
+  const tx = {  
+    id: txId,  
+    timestamp: Date.now(),  
+    location: locLabel,  
+    type: 'PAKAN',  
+    team: teamVal,  
+    no: selFeedNo,  
+    memberName: selFeedMember,  
+    petugas: operator,  
+    label: `${teamVal} (No. ${selFeedNo})`,  
+    detail: `${selFeedMember} : ${qty} ${typePakan} (${selFeedPay})`,  
+    gps: gpsStr,  
+    nominal: nominal,  
+    isPlus: selFeedPay === 'Cash',  
+    litersVal: 0,  
+    payment: selFeedPay  
+  };  
+  
+  transactions.unshift(tx);  
+  localStorage.setItem("ud_transactions_v6", JSON.stringify(transactions));  
+  document.getElementById('inputQtyPakan').value = "";  
+  showToast("✅ Pengambilan Pakan Berhasil Disimpan!");  
+}  
+  
+function saveMasterMember(){  
+  let team = document.getElementById('masterTeamSelect').value;  
+  let no = document.getElementById('masterNoInput').value.trim();  
+  let membersVal = document.getElementById('masterMembersInput').value.trim();  
+  if(!no || !membersVal){ showToast("⚠️ Isi nomor dan nama anggota!"); return; }  
+  
+  let membersArr = membersVal.split(',').map(s => s.trim()).filter(Boolean);  
+    
+  membersArr.forEach(memberName => {  
+    kirimKeServer({  
+      action: "save_farmer",  
+      team: team,  
+      no: no,  
+      name: memberName,  
+      address: "-",  
+      phone: "-"  
+    });  
+  });  
+  
+  let existing = masterData.find(d => d.team === team && d.no === no);  
+  if(existing) existing.members = membersArr;  
+  else masterData.push({ team: team, no: no, members: membersArr });  
+  
+  localStorage.setItem("ud_master_peternak_v6", JSON.stringify(masterData));  
+  document.getElementById('masterNoInput').value = "";  
+  document.getElementById('masterMembersInput').value = "";  
+  renderMasterTable(); renderTeamGrid('Milk'); renderTeamGrid('Feed');  
+  showToast("✅ Data Peternak Disimpan!");  
+}  
+  
+function renderMasterTable(){  
+  const tbody = document.getElementById('masterTableBody');  
+  if(!tbody) return;  
+  if(masterData.length === 0){ tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--muted);">Kosong</td></tr>`; return; }  
+  tbody.innerHTML = masterData.map((d, index) => `  
+    <tr><td><b>${d.team}</b></td><td>No. ${d.no}</td><td>${d.members.join(", ")}</td><td><button class="btn-sm btn-del" onclick="deleteMaster(${index})">Hapus</button></td></tr>  
+  `).join("");  
+}  
+  
+function deleteMaster(index){  
+  if(confirm("Yakin hapus data ini?")){  
+    masterData.splice(index, 1);  
+    localStorage.setItem("ud_master_peternak_v6", JSON.stringify(masterData));  
+    renderMasterTable(); renderTeamGrid('Milk'); renderTeamGrid('Feed');  
+  }  
+}  
+  
+function loadFinancialData(){  
+  let totLiters = 0, totMilkRp = 0, totSalesRp = 0, totFeedKredit = 0, totFeedCash = 0;  
+  let weeklyLiters = 0, weeklyRp = 0, monthlyLiters = 0, monthlyRp = 0;  
+  const now = Date.now(), oneWeek = 7*24*60*60*1000, oneMonth = 30*24*60*60*1000;  
+  
+  transactions.forEach(t => {  
+    if(t.type === 'SUSU'){  
+      totLiters += (t.litersVal || 0); totMilkRp += t.nominal;  
+      if(now - t.timestamp <= oneWeek){ weeklyLiters += t.litersVal; weeklyRp += t.nominal; }  
+      if(now - t.timestamp <= oneMonth){ monthlyLiters += t.litersVal; monthlyRp += t.nominal; }  
+    } else if(t.type === 'PENJUALAN'){  
+      totSalesRp += t.nominal;  
+    } else if(t.type === 'PAKAN') {  
+      if(t.payment === 'Kredit') totFeedKredit += t.nominal;  
+      else if(t.payment === 'Cash') totFeedCash += t.nominal;  
+    }  
+  });  
+  
+  if(document.getElementById('statTotalLiters')) document.getElementById('statTotalLiters').textContent = totLiters.toLocaleString("id-ID") + " L";  
+  if(document.getElementById('statTotalMilkRp')) document.getElementById('statTotalMilkRp').textContent = "Rp " + totMilkRp.toLocaleString("id-ID");  
+  if(document.getElementById('statTotalSalesRp')) document.getElementById('statTotalSalesRp').textContent = "Rp " + totSalesRp.toLocaleString("id-ID");  
+  if(document.getElementById('statTotalFeedKredit')) document.getElementById('statTotalFeedKredit').textContent = "Rp " + totFeedKredit.toLocaleString("id-ID");  
+    
+  if(document.getElementById('rekapMingguan')) document.getElementById('rekapMingguan').textContent = `${weeklyLiters.toLocaleString("id-ID")} L | Rp ${weeklyRp.toLocaleString("id-ID")}`;  
+  if(document.getElementById('rekapBulanan')) document.getElementById('rekapBulanan').textContent = `${monthlyLiters.toLocaleString("id-ID")} L | Rp ${monthlyRp.toLocaleString("id-ID")}`;  
+  
+  if(document.getElementById('rekapDetailKeuangan')) {  
+    document.getElementById('rekapDetailKeuangan').innerHTML = `  
+      💡 <u>Ringkasan Arus Keuangan</u>:<br>  
+      • Total Penjualan Susu Keluar: <span style="color:var(--purple);">Rp ${totSalesRp.toLocaleString("id-ID")}</span><br>  
+      • Kas Pakan Tunai + Penjualan: <span style="color:var(--green);">Rp ${(totFeedCash + totSalesRp).toLocaleString("id-ID")}</span><br>  
+      • Total Bon Pakan (Potong Susu): <span style="color:var(--red);">Rp ${totFeedKredit.toLocaleString("id-ID")}</span>  
+    `;  
+  }  
+  
+  const tbody = document.getElementById('financialTableBody');  
+  if(!tbody) return;  
+  if(transactions.length === 0){ tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--muted);">Belum ada transaksi.</td></tr>`; return; }  
+  
+  tbody.innerHTML = transactions.map(t => {  
+    let badgeClass = 'badge-ud';  
+    if(t.type === 'SUSU') badgeClass = 'badge-milk';  
+    else if(t.type === 'PENJUALAN') badgeClass = 'badge-sales';  
+    else badgeClass = 'badge-feed';  
+  
+    return `  
+      <tr>  
+        <td><span class="badge ${t.location === 'UD' || t.location === 'Gudang' ? 'badge-ud' : 'badge-mob'}">${t.location}</span></td>  
+        <td><span class="badge ${badgeClass}">${t.type}</span></td>  
+        <td><b style="color:var(--navy);">${t.petugas || 'Umum'}</b></td>  
+        <td><b>${t.label}</b></td>  
+        <td>${t.detail}</td>  
+        <td style="font-weight:bold; color:${t.isPlus ? 'var(--green)' : 'var(--red)'};">${t.isPlus ? '+' : '-'} Rp ${t.nominal.toLocaleString("id-ID")}</td>  
+  </tr>  
+    `;  
+  }).join("");  
+}  
+  
+function downloadExcelCSV(){  
+  if(transactions.length === 0){ showToast("⚠️ Belum ada data transaksi!"); return; }  
+  let csvContent = "\uFEFFID,Waktu,Lokasi,Jenis,Petugas,Tim,No,Nama,Detail,Nominal\r\n";  
+  transactions.forEach(t => {  
+    let dateStr = new Date(t.timestamp).toLocaleString("id-ID");  
+    csvContent += [t.id, `"${dateStr}"`, t.location, t.type, `"${t.petugas||"Umum"}"`, `"${t.team}"`, t.no, `"${t.memberName}"`, `"${(t.detail||"").replace(/,/g," ")}"`, t.nominal].join(",") + "\r\n";  
+  });  
+  let blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });  
+  let url = URL.createObjectURL(blob);  
+  let link = document.createElement("a");  
+  link.setAttribute("href", url);  
+  link.setAttribute("download", `Log_Transaksi_${Date.now()}.csv`);  
+  document.body.appendChild(link);  
+  link.click();  
+  document.body.removeChild(link);  
+  showToast("📥 Berhasil Download Excel!");  
+}  
+  
+function deleteTransaction(id){  
+  if(confirm("Hapus transaksi ini?")){  
+    transactions = transactions.filter(t => t.id !== id);  
+    localStorage.setItem("ud_transactions_v6", JSON.stringify(transactions));  
+    loadFinancialData();  
+  }  
+}  
+  
+function showToast(msg){  
+  const t = document.getElementById('toast');  
+  if(!t) return;  
+  t.textContent = msg; t.classList.remove('show'); void t.offsetWidth; t.classList.add('show');  
+  setTimeout(() => t.classList.remove('show'), 2500);  
+}  
+  
+initApp();  
+</script>  </body>  
+</html>
